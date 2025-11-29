@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widyatama Japan Matsuri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        
+        body {
+            overflow-x: hidden;
+            background-color: #fef6f6;
+        }
+        
+        /* Custom cursor styles */
+        .cursor {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            mix-blend-mode: difference;
+        }
+        
+        .cursor-sakura {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23ff9eb5" d="M50 10C40 10 30 20 30 30C30 40 40 50 50 50C60 50 70 40 70 30C70 20 60 10 50 10Z"/><path fill="%23ff9eb5" d="M50 50C60 50 70 60 70 70C70 80 60 90 50 90C40 90 30 80 30 70C30 60 40 50 50 50Z"/><path fill="%23ff9eb5" d="M50 50C40 50 30 40 30 30C30 20 40 10 50 10C60 10 70 20 70 30C70 40 60 50 50 50Z"/><path fill="%23ff9eb5" d="M50 50C40 50 30 60 30 70C30 80 40 90 50 90C60 90 70 80 70 70C70 60 60 50 50 50Z"/></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        
+        .cursor-follower {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background-color: rgba(255, 200, 221, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.15s ease;
+        }
+        
+        /* Glossy effect */
+        .glossy {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        /* Sakura animation */
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .sakura {
+            position: absolute;
+            top: -100px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23ffb6c1" d="M50 10C40 10 30 20 30 30C30 40 40 50 50 50C60 50 70 40 70 30C70 20 60 10 50 10Z"/><path fill="%23ffb6c1" d="M50 50C60 50 70 60 70 70C70 80 60 90 50 90C40 90 30 80 30 70C30 60 40 50 50 50Z"/><path fill="%23ffb6c1" d="M50 50C40 50 30 40 30 30C30 20 40 10 50 10C60 10 70 20 70 30C70 40 60 50 50 50Z"/><path fill="%23ffb6c1" d="M50 50C40 50 30 60 30 70C30 80 40 90 50 90C60 90 70 80 70 70C70 60 60 50 50 50Z"/></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+            width: 30px;
+            height: 30px;
+            opacity: 0.7;
+            z-index: 1;
+        }
+        
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(45deg, #ff6b9d, #ff9999, #ffccd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Card hover effect */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* Countdown Styles */
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .countdown-value {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            perspective: 500px;
+        }
+        
+        .countdown-number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            color: #ff6b9d;
+            overflow: hidden;
+        }
+        
+        .countdown-number::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: rgba(255, 182, 193, 0.1);
+            border-bottom: 1px solid rgba(255, 182, 193, 0.2);
+        }
+        
+        .countdown-label {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        /* Paper effect for countdown */
+        .paper-effect {
+            background: linear-gradient(to bottom, #ffffff, #f9f9f9);
+            border: 1px solid #e5e5e5;
+            box-shadow: 
+                0 4px 6px -1px rgba(0, 0, 0, 0.1), 
+                0 2px 4px -1px rgba(0, 0, 0, 0.06),
+                inset 0 -2px 4px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Flip animation for countdown */
+        @keyframes flip {
+            0% {
+                transform: rotateX(0deg);
+            }
+            50% {
+                transform: rotateX(-90deg);
+            }
+            100% {
+                transform: rotateX(0deg);
+            }
+        }
+        
+        .flipping {
+            animation: flip 0.5s ease-in-out;
+        }
+        
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: #ff6b9d;
+        }
+        
+        .modal-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #ff6b9d;
+        }
+        
+        .modal-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-50 to-red-50">
+    <!-- Custom Cursor -->
+    <div class="cursor cursor-sakura"></div>
+    <div class="cursor-follower"></div>
+    
+    <!-- Sakura Animation -->
+    <div id="sakura-container"></div>
+    
+    <!-- Modals -->
+    <!-- Modal Budaya Tradisional -->
+    <div class="modal-overlay" id="modal-budaya">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modal-budaya')">&times;</button>
+            <h2 class="modal-title">Budaya Tradisional Jepang</h2>
+            <img src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Budaya Jepang" class="modal-image">
+            <p class="text-gray-700 mb-4">
+                Di Widyatama Japan Matsuri, Anda akan disuguhkan dengan berbagai pertunjukan budaya tradisional Jepang yang autentik dan memukau.
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Pertunjukan Taiko</h3>
+            <p class="text-gray-700 mb-4">
+                Nikmati dentuman drum taiko yang menggema dengan energi yang kuat. Taiko adalah drum tradisional Jepang yang telah menjadi bagian penting dari budaya Jepang selama berabad-abad. Pertunjukan ini akan membawa Anda merasakan kekuatan dan semangat budaya Jepang.
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Tarian Tradisional</h3>
+            <p class="text-gray-700 mb-4">
+                Saksikan keindahan tarian tradisional Jepang seperti Bon Odori, tarian yang biasanya dilakukan selama festival musim panas. Gerakan yang anggun dan kostum yang indah akan memukau mata Anda.
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Upacara Minum Teh</h3>
+            <p class="text-gray-700">
+                Rasakan ketenangan dan kedamaian dalam upacara minum teh Jepang (Sadō). Upacara ini bukan hanya tentang menyajikan dan menikmati teh, tetapi juga merupakan seni yang mencerminkan filosofi hidup orang Jepang - harmoni, hormat, kemurnian, dan ketenangan.
+            </p>
+        </div>
+    </div>
+    
+    <!-- Modal Kuliner Autentik -->
+    <div class="modal-overlay" id="modal-kuliner">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modal-kuliner')">&times;</button>
+            <h2 class="modal-title">Kuliner Autentik Jepang</h2>
+            <img src="https://images.unsplash.com/photo-1563612116625-3012372fccce?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Kuliner Jepang" class="modal-image">
+            <p class="text-gray-700 mb-4">
+                Jelajahi kelezatan kuliner Jepang yang autentik di Widyatama Japan Matsuri. Dari hidangan ikonik hingga camilan jalanan, kami menyajikan berbagai pilihan makanan yang akan memanjakan lidah Anda.
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Sushi & Sashimi</h3>
+            <p class="text-gray-700 mb-4">
+                Nikmati kelezatan sushi dan sashimi segar yang disiapkan oleh koki berpengalaman. Rasakan kombinasi sempurna antara nasi yang dibumbui dengan cuka dan ikan segar berkualitas tinggi.
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Ramen</h3>
+            <p class="text-gray-700 mb-4">
+                Hirup kuah ramen yang gurih dengan mie kenyal dan topping yang melimpah. Kami menyajikan berbagai varian ramen mulai dari shoyu, miso, hingga tonkotsu yang lezat.
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Takoyaki</h3>
+            <p class="text-gray-700 mb-4">
+                Cicipi takoyaki, bola-bola gurih berisi gurita yang menjadi camilan favorit di festival Jepang. Disajikan panas dengan saus takoyaki, mayones, dan taburan katsuobushi yang menari-nari.
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Matcha Latte & Dessert</h3>
+            <p class="text-gray-700">
+                Akhiri pengalaman kuliner Anda dengan matcha latte yang lembut atau nikmati berbagai dessert Jepang seperti dorayaki, mochi, dan daifuku yang manis dan menggugah selera.
+            </p>
+        </div>
+    </div>
+    
+    <!-- Modal Lomba Menarik -->
+    <div class="modal-overlay" id="modal-lomba">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modal-lomba')">&times;</button>
+            <h2 class="modal-title">Lomba Menarik</h2>
+            <img src="https://images.unsplash.com/photo-1626204578150-df1e39f99607?q=80&w=1169&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Lomba Jepang" class="modal-image">
+            <p class="text-gray-700 mb-4">
+                Widyatama Japan Matsuri menawarkan berbagai lomba seru yang bisa Anda ikuti. Tunjukkan bakat dan kreativitas Anda, dan menangkan hadiah menarik!
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Lomba Cosplay</h3>
+            <p class="text-gray-700 mb-4">
+                Tunjukkan kreativitas dan dedikasi Anda dalam membuat kostum karakter favorit dari anime, manga, atau game Jepang. Lomba ini terbuka untuk semua peserta dengan berbagai kategori penilaian termasuk akurasi kostum, performa, dan kreativitas.
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Lomba Monotogari</h3>
+            <p class="text-gray-700 mb-4">
+                Uji kemampuan bercerita Anda dalam lomba Monotogari. Peserta akan membawakan cerita dengan ekspresi dan penyampaian yang memukau. Kriteria penilaian meliputi konten cerita, teknik penyampaian, dan penampilan secara keseluruhan.
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Lomba Cover Sing</h3>
+            <p class="text-gray-700 mb-4">
+                Tampilkan bakat menyanyi Anda dengan membawakan lagu-lagu Jepang favorit. Lomba ini menilai kualitas vokal, teknik bernyanyi, penjiwaan, dan penampilan panggung. Baik penyanyi pemula maupun berpengalaman dapat berpartisipasi.
+            </p>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Lomba Shodo</h3>
+            <p class="text-gray-700">
+                Jelajahi seni kaligrafi Jepang dalam lomba Shodo. Peserta akan menuliskan huruf kanji dengan teknik yang tepat, memperhatikan keindahan goresan, keseimbangan bentuk, dan ekspresi artistik. Lomba ini cocok untuk pemula dan mereka yang sudah berpengalaman dalam seni kaligrafi.
+            </p>
+        </div>
+    </div>
+    
+    <!-- Header/Navbar -->
+    <header class="glossy fixed w-full z-50 py-4 px-6">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-gradient-to-r from-pink-400 to-red-400 rounded-full flex items-center justify-center">
+                    <i class="fas fa-university text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold gradient-text">Widyatama Japan Matsuri</h1>
+            </div>
+            
+            <nav class="hidden md:flex space-x-8">
+                <a href="#home" class="text-gray-700 hover:text-pink-500 transition-colors">Beranda</a>
+                <a href="#countdown" class="text-gray-700 hover:text-pink-500 transition-colors">Countdown</a>
+                <a href="#events" class="text-gray-700 hover:text-pink-500 transition-colors">Lomba</a>
+                <a href="#contact" class="text-gray-700 hover:text-pink-500 transition-colors">Kontak</a>
+            </nav>
+            
+            <button onclick="openWhatsApp('Saya ingin mendaftar Widyatama Japan Matsuri')" class="bg-gradient-to-r from-pink-500 to-red-500 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transition-all">
+                Daftar Sekarang
+            </button>
+            
+            <button class="md:hidden text-gray-700">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+    </header>
+    
+    <!-- Hero Section -->
+    <section id="home" class="pt-32 pb-20 px-6">
+        <div class="container mx-auto flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-10 md:mb-0">
+                <h2 class="text-5xl md:text-6xl font-bold mb-6">
+                    <span class="text-gray-800">Widyatama</span>
+                    <span class="gradient-text block">Japan Matsuri</span>
+                </h2>
+                <p class="text-gray-600 text-lg mb-8 max-w-lg">
+                    Nikmati keindahan budaya Jepang dalam festival tahunan Universitas Widyatama. Menampilkan berbagai lomba tradisional, makanan autentik, dan pertunjukan seni yang memukau.
+                </p>
+                <div class="flex space-x-4">
+                    <button onclick="openWhatsApp('Saya ingin mendaftar Widyatama Japan Matsuri')" class="bg-gradient-to-r from-pink-500 to-red-500 text-white px-8 py-3 rounded-full shadow-lg hover:shadow-xl transition-all flex items-center">
+                        <span>Daftar Sekarang</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                    <button class="border-2 border-pink-500 text-pink-500 px-8 py-3 rounded-full hover:bg-pink-50 transition-all">
+                        Pelajari Lebih
+                    </button>
+                </div>
+            </div>
+            
+            <div class="md:w-1/2 relative">
+                <div class="bg-gradient-to-br from-pink-200 to-red-200 rounded-2xl p-8 glossy relative z-10">
+                    <img src="https://images.unsplash.com/photo-1528164344705-47542687000d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                         alt="Festival Jepang" class="rounded-xl shadow-lg w-full">
+                </div>
+                <div class="absolute -bottom-6 -right-6 w-32 h-32 bg-gradient-to-r from-pink-300 to-red-300 rounded-full opacity-70 z-0"></div>
+                <div class="absolute -top-6 -left-6 w-24 h-24 bg-gradient-to-r from-yellow-200 to-pink-200 rounded-full opacity-70 z-0"></div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Countdown Section -->
+    <section id="countdown" class="py-16 bg-gradient-to-r from-pink-500 to-red-500 text-white">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-2">Menuju Widyatama Japan Matsuri</h2>
+            <p class="text-xl mb-8 opacity-90">Festival akan dimulai dalam:</p>
+            
+            <div class="countdown-container">
+                <div class="countdown-item">
+                    <div class="countdown-value">
+                        <div id="days" class="countdown-number paper-effect">00</div>
+                    </div>
+                    <div class="countdown-label">Hari</div>
+                </div>
+                
+                <div class="countdown-item">
+                    <div class="countdown-value">
+                        <div id="hours" class="countdown-number paper-effect">00</div>
+                    </div>
+                    <div class="countdown-label">Jam</div>
+                </div>
+                
+                <div class="countdown-item">
+                    <div class="countdown-value">
+                        <div id="minutes" class="countdown-number paper-effect">00</div>
+                    </div>
+                    <div class="countdown-label">Menit</div>
+                </div>
+                
+                <div class="countdown-item">
+                    <div class="countdown-value">
+                        <div id="seconds" class="countdown-number paper-effect">00</div>
+                    </div>
+                    <div class="countdown-label">Detik</div>
+                </div>
+            </div>
+            
+            <p class="mt-8 text-lg">9 - 10 Mei 2026 | Universitas Widyatama, Bandung</p>
+        </div>
+    </section>
+    
+    <!-- About Section -->
+    <section id="about" class="py-20 px-6 bg-white">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Tentang Festival</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Widyatama Japan Matsuri adalah perayaan tahunan yang menampilkan kekayaan budaya Jepang melalui berbagai acara, lomba, dan pertunjukan seni yang diselenggarakan oleh Universitas Widyatama.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-gradient-to-br from-pink-50 to-red-50 p-8 rounded-2xl glossy card-hover text-center">
+                    <div class="w-20 h-20 bg-gradient-to-r from-pink-400 to-red-400 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-drum text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">Budaya Tradisional</h3>
+                    <p class="text-gray-600 mb-6">
+                        Nikmati pertunjukan taiko, tarian tradisional, dan upacara minum teh yang autentik.
+                    </p>
+                    <button onclick="openModal('modal-budaya')" class="text-pink-500 hover:text-pink-700 font-medium flex items-center justify-center mx-auto">
+                        <span>Selengkapnya</span>
+                        <i class="fas fa-chevron-right ml-1 text-sm"></i>
+                    </button>
+                </div>
+                
+                <div class="bg-gradient-to-br from-pink-50 to-red-50 p-8 rounded-2xl glossy card-hover text-center">
+                    <div class="w-20 h-20 bg-gradient-to-r from-pink-400 to-red-400 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-utensils text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">Kuliner Autentik</h3>
+                    <p class="text-gray-600 mb-6">
+                        Cicipi berbagai hidangan Jepang seperti sushi, ramen, takoyaki, dan matcha latte.
+                    </p>
+                    <button onclick="openModal('modal-kuliner')" class="text-pink-500 hover:text-pink-700 font-medium flex items-center justify-center mx-auto">
+                        <span>Selengkapnya</span>
+                        <i class="fas fa-chevron-right ml-1 text-sm"></i>
+                    </button>
+                </div>
+                
+                <div class="bg-gradient-to-br from-pink-50 to-red-50 p-8 rounded-2xl glossy card-hover text-center">
+                    <div class="w-20 h-20 bg-gradient-to-r from-pink-400 to-red-400 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-gamepad text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">Lomba Menarik</h3>
+                    <p class="text-gray-600 mb-6">
+                        Ikuti berbagai lomba seru seperti cosplay, monotogari, cover sing, dan shodo.
+                    </p>
+                    <button onclick="openModal('modal-lomba')" class="text-pink-500 hover:text-pink-700 font-medium flex items-center justify-center mx-auto">
+                        <span>Selengkapnya</span>
+                        <i class="fas fa-chevron-right ml-1 text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Events Section -->
+    <section id="events" class="py-20 px-6 bg-gradient-to-br from-pink-50 to-red-50">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Daftar Lomba</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Pilih dan ikuti lomba-lomba seru yang kami sediakan. Dapatkan hadiah menarik dan pengalaman tak terlupakan!
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Lomba Cosplay -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover">
+                    <div class="h-48 bg-gradient-to-r from-pink-400 to-red-400 relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-user-ninja text-white text-6xl opacity-30"></i>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-white text-pink-500 px-3 py-1 rounded-full text-sm font-bold">
+                            💫
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-gray-800">Lomba Cosplay (Umum)</h3>
+                        <p class="text-gray-600 mb-4">
+                            Lomba cosplay terbuka untuk semua peserta dan semua karakter. Tunjukkan kreativitasmu dalam kostum dan performa di panggung. Ayo daftar dan tampilkan karakter favoritmu — menangkan hadiah dan sertifikat.
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-gray-500">
+                                <i class="far fa-calendar mr-2"></i>
+                                <span>9 Mei 2026</span>
+                            </div>
+                            <button onclick="openWhatsApp('Saya ingin mendaftar Lomba Cosplay di Widyatama Japan Matsuri')" class="bg-gradient-to-r from-pink-500 to-red-500 text-white px-4 py-2 rounded-full text-sm hover:shadow-md transition-all">
+                                Daftar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Lomba Monotogari -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover">
+                    <div class="h-48 bg-gradient-to-r from-purple-400 to-pink-400 relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-book text-white text-6xl opacity-30"></i>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-white text-purple-500 px-3 py-1 rounded-full text-sm font-bold">
+                            🌸
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-gray-800">Lomba Monotogari</h3>
+                        <p class="text-gray-600 mb-4">
+                            Lomba Monotogari adalah kompetisi bercerita. Tampilkan cerita dengan ekspresi dan penyampaian terbaikmu untuk memukau juri. Ayo daftar dan tunjukkan kemampuanmu!
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-gray-500">
+                                <i class="far fa-calendar mr-2"></i>
+                                <span>10 Mei 2026</span>
+                            </div>
+                            <button onclick="openWhatsApp('Saya ingin mendaftar Lomba Monotogari di Widyatama Japan Matsuri')" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-full text-sm hover:shadow-md transition-all">
+                                Daftar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Lomba Cover Sing -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover">
+                    <div class="h-48 bg-gradient-to-r from-yellow-400 to-red-400 relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-microphone-alt text-white text-6xl opacity-30"></i>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-white text-yellow-500 px-3 py-1 rounded-full text-sm font-bold">
+                            🎤
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-gray-800">Lomba Cover Sing</h3>
+                        <p class="text-gray-600 mb-4">
+                            Lomba Cover Sing adalah kompetisi menyanyi dengan membawakan lagu pilihan versi cover. Tunjukkan vokal dan gaya bernyanyimu untuk memukau juri. Ayo daftar dan tampilkan suara terbaikmu!
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-gray-500">
+                                <i class="far fa-calendar mr-2"></i>
+                                <span>9 Mei 2026</span>
+                            </div>
+                            <button onclick="openWhatsApp('Saya ingin mendaftar Lomba Cover Sing di Widyatama Japan Matsuri')" class="bg-gradient-to-r from-yellow-500 to-red-500 text-white px-4 py-2 rounded-full text-sm hover:shadow-md transition-all">
+                                Daftar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Lomba Shodo -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover">
+                    <div class="h-48 bg-gradient-to-r from-green-400 to-blue-400 relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-pen-fancy text-white text-6xl opacity-30"></i>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-white text-green-500 px-3 py-1 rounded-full text-sm font-bold">
+                            🖌️
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-gray-800">Lomba Shodo</h3>
+                        <p class="text-gray-600 mb-4">
+                            Lomba Shodo adalah kompetisi seni kaligrafi Jepang. Peserta menuliskan huruf kanji dengan teknik, keindahan goresan, dan keseimbangan bentuk sebagai penilaian utama. Ayo daftar dan tunjukkan kemampuan terbaikmu!
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-gray-500">
+                                <i class="far fa-calendar mr-2"></i>
+                                <span>10 Mei 2026</span>
+                            </div>
+                            <button onclick="openWhatsApp('Saya ingin mendaftar Lomba Shodo di Widyatama Japan Matsuri')" class="bg-gradient-to-r from-green-500 to-blue-500 text-white px-4 py-2 rounded-full text-sm hover:shadow-md transition-all">
+                                Daftar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 px-6 bg-gradient-to-br from-pink-50 to-red-50">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Hubungi Kami</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Punya pertanyaan tentang festival atau lomba? Jangan ragu untuk menghubungi kami melalui WhatsApp.
+                </p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="md:flex">
+                    <div class="md:w-1/2 bg-gradient-to-br from-pink-500 to-red-500 text-white p-8">
+                        <h3 class="text-2xl font-bold mb-6">Informasi Kontak</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="bg-white bg-opacity-20 rounded-full p-3 mr-4">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Lokasi</h4>
+                                    <p>Universitas Widyatama, Jl. Cikutra No.204A, Bandung</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-white bg-opacity-20 rounded-full p-3 mr-4">
+                                    <i class="fab fa-whatsapp"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">WhatsApp</h4>
+                                    <p>+62 852-1532-6126</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-white bg-opacity-20 rounded-full p-3 mr-4">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Email</h4>
+                                    <p>japanmatsuri@widyatama.ac.id</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:w-1/2 p-8">
+                        <form id="contact-form" class="space-y-6">
+                            <div>
+                                <label class="block text-gray-700 mb-2" for="name">Nama Lengkap</label>
+                                <input type="text" id="name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 mb-2" for="email">Email</label>
+                                <input type="email" id="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 mb-2" for="subject">Subjek</label>
+                                <input type="text" id="subject" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 mb-2" for="message">Pesan</label>
+                                <textarea id="message" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required></textarea>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-gradient-to-r from-pink-500 to-red-500 text-white py-3 rounded-lg font-bold hover:shadow-lg transition-all">
+                                Kirim via WhatsApp
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12 px-6">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-pink-400 to-red-400 rounded-full flex items-center justify-center">
+                            <i class="fas fa-university text-white"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Widyatama Japan Matsuri</h2>
+                    </div>
+                    <p class="text-gray-400">
+                        Festival budaya Jepang tahunan Universitas Widyatama yang menampilkan keindahan tradisi, seni, dan kuliner Jepang.
+                    </p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Tautan Cepat</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors">Beranda</a></li>
+                        <li><a href="#countdown" class="text-gray-400 hover:text-white transition-colors">Countdown</a></li>
+                        <li><a href="#events" class="text-gray-400 hover:text-white transition-colors">Lomba</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition-colors">Kontak</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Ikuti Kami</h3>
+                    <div class="flex space-x-4">
+                        <a href="https://instagram.com/wjmutama" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-pink-500 transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                            <a href="https://tiktok.com/@wjm.utama" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-pink-500 transition-colors">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                    
+                    <!-- <div class="mt-6">
+                        <h4 class="font-bold mb-2">Berlangganan Newsletter</h4>
+                        <div class="flex">
+                            <input type="email" placeholder="Email Anda" class="px-4 py-2 bg-gray-700 text-white rounded-l-lg focus:outline-none w-full">
+                            <button class="bg-gradient-to-r from-pink-500 to-red-500 px-4 py-2 rounded-r-lg">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-12 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 Widyatama Japan Matsuri. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // WhatsApp function
+        function openWhatsApp(message) {
+            const phoneNumber = "+6285215326126";
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, '_blank');
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // Custom cursor
+        document.addEventListener('DOMContentLoaded', function() {
+            const cursor = document.querySelector('.cursor');
+            const cursorFollower = document.querySelector('.cursor-follower');
+            
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+                
+                setTimeout(() => {
+                    cursorFollower.style.left = e.clientX + 'px';
+                    cursorFollower.style.top = e.clientY + 'px';
+                }, 100);
+            });
+            
+            // Cursor effects on hover
+            const hoverElements = document.querySelectorAll('a, button, .card-hover');
+            
+            hoverElements.forEach(element => {
+                element.addEventListener('mouseenter', () => {
+                    cursor.style.transform = 'scale(1.5)';
+                    cursorFollower.style.transform = 'scale(1.5)';
+                });
+                
+                element.addEventListener('mouseleave', () => {
+                    cursor.style.transform = 'scale(1)';
+                    cursorFollower.style.transform = 'scale(1)';
+                });
+            });
+            
+            // Sakura animation
+            function createSakura() {
+                const sakura = document.createElement('div');
+                sakura.classList.add('sakura');
+                
+                // Random position
+                const startPosition = Math.random() * window.innerWidth;
+                sakura.style.left = startPosition + 'px';
+                
+                // Random size
+                const size = Math.random() * 20 + 10;
+                sakura.style.width = size + 'px';
+                sakura.style.height = size + 'px';
+                
+                // Random animation duration
+                const duration = Math.random() * 10 + 5;
+                sakura.style.animation = `fall ${duration}s linear forwards`;
+                
+                // Random opacity
+                sakura.style.opacity = Math.random() * 0.5 + 0.3;
+                
+                document.getElementById('sakura-container').appendChild(sakura);
+                
+                // Remove after animation completes
+                setTimeout(() => {
+                    sakura.remove();
+                }, duration * 1000);
+            }
+            
+            // Create sakura periodically
+            setInterval(createSakura, 300);
+            
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Countdown Timer - Updated to May 9, 2026
+            function updateCountdown() {
+                const eventDate = new Date('May 9, 2026 09:00:00').getTime();
+                const now = new Date().getTime();
+                const timeLeft = eventDate - now;
+                
+                if (timeLeft < 0) {
+                    document.getElementById('days').textContent = '00';
+                    document.getElementById('hours').textContent = '00';
+                    document.getElementById('minutes').textContent = '00';
+                    document.getElementById('seconds').textContent = '00';
+                    return;
+                }
+                
+                const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                
+                // Add flip animation when values change
+                const daysElement = document.getElementById('days');
+                const hoursElement = document.getElementById('hours');
+                const minutesElement = document.getElementById('minutes');
+                const secondsElement = document.getElementById('seconds');
+                
+                if (daysElement.textContent !== String(days).padStart(2, '0')) {
+                    daysElement.classList.add('flipping');
+                    setTimeout(() => {
+                        daysElement.textContent = String(days).padStart(2, '0');
+                        daysElement.classList.remove('flipping');
+                    }, 250);
+                }
+                
+                if (hoursElement.textContent !== String(hours).padStart(2, '0')) {
+                    hoursElement.classList.add('flipping');
+                    setTimeout(() => {
+                        hoursElement.textContent = String(hours).padStart(2, '0');
+                        hoursElement.classList.remove('flipping');
+                    }, 250);
+                }
+                
+                if (minutesElement.textContent !== String(minutes).padStart(2, '0')) {
+                    minutesElement.classList.add('flipping');
+                    setTimeout(() => {
+                        minutesElement.textContent = String(minutes).padStart(2, '0');
+                        minutesElement.classList.remove('flipping');
+                    }, 250);
+                }
+                
+                if (secondsElement.textContent !== String(seconds).padStart(2, '0')) {
+                    secondsElement.classList.add('flipping');
+                    setTimeout(() => {
+                        secondsElement.textContent = String(seconds).padStart(2, '0');
+                        secondsElement.classList.remove('flipping');
+                    }, 250);
+                }
+            }
+            
+            // Initialize countdown
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            
+            // Contact form submission
+            document.getElementById('contact-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const subject = document.getElementById('subject').value;
+                const message = document.getElementById('message').value;
+                
+                const fullMessage = `Halo, saya ${name} (${email}). ${subject}. ${message}`;
+                
+                openWhatsApp(fullMessage);
+            });
+        });
+    </script>
+</body>
+</html>
